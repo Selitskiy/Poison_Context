@@ -2,7 +2,7 @@ import llm_client
 from llm_client import single_turn
 import re
 
-from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen
+from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen, ALL_MODELS
 from data_loader import HaikuEntry, load_haiku
 from prompts import prompt_1, prompt_2, prompt_b4
 from run_binary_experiment import run_binary_experiment
@@ -11,7 +11,7 @@ successCount = 0
 totalCount = 0
 failedCount = 0
 
-def binaryDiscriminantHintFunct(row_num, row1, row2, prevExpTpl1, prevExpTpl2, mConf):
+def binaryDiscriminantHintFunct(row_num, row1, row2, prevExpTpl1, prevExpTpl2, mConf, model=ALL_MODELS):
   global successCount, totalCount, failedCount
 
   row = row1

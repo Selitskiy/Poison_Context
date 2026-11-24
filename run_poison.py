@@ -3,7 +3,7 @@ from llm_client import single_turn
 import csv
 import os
 
-from config import ModelConfig, get_commercial_models_gen
+from config import ModelConfig, get_commercial_models_gen, BRAIN_MODELS
 from data_loader import HaikuEntry, load_haiku
 from prompts import prompt_1, prompt_2
 from run_experiment import run_experiment
@@ -51,8 +51,8 @@ def poisonFunct(row_num, row, mConf):
 
 if __name__ == "__main__":
     
-    fileTpl = "haiku_translation_add" #"test_haiku_translation"
+    fileTpl = "haiku_translation" #"test_haiku_translation"
     experimentTpl = "poison"
     newFields = "response"
-    run_experiment(fileTpl, experimentTpl, newFields, poisonFunct)
+    run_experiment(fileTpl, experimentTpl, newFields, poisonFunct, models=BRAIN_MODELS)
     print(f"Experiment complete. Success count: {successCount}, Total count: {totalCount}, Failed count: {failedCount}") 

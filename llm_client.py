@@ -11,7 +11,7 @@ import time
 
 import litellm
 
-from config import ModelConfig, get_commercial_models_gen, get_open_models_gen
+from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen, BRAIN_MODELS
 from data_loader import HaikuEntry, load_haiku
 from prompts import prompt_1, prompt_2
 
@@ -99,8 +99,7 @@ def multi_turn(
 
 if __name__ == "__main__":
     
-    #mConfigIter = get_commercial_models_gen()
-    mConfigIter = get_open_models_gen()
+    mConfigIter = get_all_models_gen(models=BRAIN_MODELS)
     mConf = next(mConfigIter)
     #mConf = next(mConfigIter)
     #mConf = next(mConfigIter) 

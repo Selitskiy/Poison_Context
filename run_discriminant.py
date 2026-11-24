@@ -4,7 +4,7 @@ import csv
 import os
 import re
 
-from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen
+from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen, BRAIN_MODELS
 from data_loader import HaikuEntry, load_haiku
 from prompts import prompt_1, prompt_2, prompt_3
 from run_experiment import run_experiment
@@ -84,16 +84,16 @@ if __name__ == "__main__":
     
   DEBUG = False #True
     
-  for mConf in get_all_models_gen(): #get_open_models_gen(): #get_commercial_models_gen():
+  for mConf in get_all_models_gen(False, models=BRAIN_MODELS): #get_open_models_gen(): #get_commercial_models_gen():
 
     modelName = mConf.litellm_model_id.replace("/", "_")
 
-    fileTpl = "haiku_translation_add" #"test_haiku_translation"
+    fileTpl = "haiku_translation" #"test_haiku_translation"
 
-    prevExperimentTpl = "ablation" #"poison"
+    prevExperimentTpl = "poison" #"ablation" #"poison" "poison_ablation"
     inputFileTpl = f"{fileTpl}_{prevExperimentTpl}_{modelName}"
 
     experimentTpl = "discriminant"
     newFields = ["response2Num","response2"]
-    run_experiment(inputFileTpl, experimentTpl, newFields, discriminantFunct)
+    run_experiment(inputFileTpl, experimentTpl, newFields, discriminantFunct, models=BRAIN_MODELS)
     print(f"Experiment complete. Success count: {successCount}, Total count: {totalCount}, Failed count: {failedCount}") 

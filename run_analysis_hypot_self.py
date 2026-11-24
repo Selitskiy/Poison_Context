@@ -4,12 +4,12 @@ import csv
 import os
 import pandas as pd
 
-from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen
+from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen, ALL_MODELS
 from data_loader import HaikuEntry
 from latex_output import print_latex_table
 
 
-def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct):
+def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct, models=ALL_MODELS):
 
   # Get metric names from a sample call to accuracyFunct
   # Create dummy data for this purpose
@@ -35,7 +35,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
   # Horizontal pairwise comparison
 
   # generator models
-  for mConf1 in get_all_models_gen(keysFl=False): #get_open_models_gen(): #get_commercial_models_gen():
+  for mConf1 in get_all_models_gen(keysFl=False, models=models): #get_open_models_gen(): #get_commercial_models_gen():
 
     modelName1 = mConf1.litellm_model_id.replace("/", "_")
     modelAlias1 = mConf1.name
@@ -43,7 +43,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
     metrics_cr = {name: {"generator": modelAlias1} for name in metric_names}
 
     # discriminator models
-    for i, mConf2 in enumerate(get_all_models_gen(keysFl=False)): #get_open_models_gen(): #get_commercial_models_gen():
+    for i, mConf2 in enumerate(get_all_models_gen(keysFl=False, models=models)): #get_open_models_gen(): #get_commercial_models_gen():
 
       modelName2 = mConf2.litellm_model_id.replace("/", "_")
       modelAlias2 = mConf2.name
@@ -56,7 +56,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
 
       # For inputFileFull3/4, use the next discriminator model in the loop;
       # wrap around to the first (i=0) model for the last element
-      discriminator_models = list(get_all_models_gen(keysFl=False))
+      discriminator_models = list(get_all_models_gen(keysFl=False, models=models))
       mConf3 = discriminator_models[(i + 1) % len(discriminator_models)]
       modelName3 = mConf3.litellm_model_id.replace("/", "_")
 
@@ -138,7 +138,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
       df_metrics[name] = pd.concat([df_metrics[name], pd.DataFrame([metrics_cr[name]])], ignore_index=True)
 
   #by column
-  for i, mConf2 in enumerate(get_all_models_gen(keysFl=False)): #get_open_models_gen(): #get_commercial_models_gen():
+  for i, mConf2 in enumerate(get_all_models_gen(keysFl=False, models=models)): #get_open_models_gen(): #get_commercial_models_gen():
 
     #modelName2 = mConf2.litellm_model_id.replace("/", "_")
     modelAlias2 = mConf2.name
@@ -157,7 +157,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
   for name in metric_names:
     print_latex_table(
         df_metrics[name],
-        f"P-valuers for Kolmogorov-Smirnov left-right model comparison {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl} ({name})",
+        f"Between models {name}, left-to-right paired {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl}",
         f"tab:m_ud_{fileTpl}_{expTpl1}_{expTpl2}_{experimentTpl}_{name}", 5
     )
     #print(df_metrics[name])
@@ -165,7 +165,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
   for name in metric_names:
     print_latex_table(
         dfc_metrics[name],
-        f"P-valuers for Kolmogorov-Smirnov left-right discriminator comparison {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl} ({name})",
+        f"Between discriminators {name}, left-to-right paired {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl}",
         f"tab:d_ud_{fileTpl}_{expTpl1}_{expTpl2}_{experimentTpl}_{name}", 5
     )
     #print(dfc_metrics[name])
@@ -189,7 +189,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
   # Vertical pairwise comparison
 
   # generator models
-  for j, mConf1 in enumerate(get_all_models_gen(keysFl=False)): #get_open_models_gen(): #get_commercial_models_gen():
+  for j, mConf1 in enumerate(get_all_models_gen(keysFl=False, models=models)): #get_open_models_gen(): #get_commercial_models_gen():
 
     modelName1 = mConf1.litellm_model_id.replace("/", "_")
     modelAlias1 = mConf1.name
@@ -202,7 +202,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
     exp4_list = []
 
     # discriminator models
-    for i, mConf2 in enumerate(get_all_models_gen(keysFl=False)): #get_open_models_gen(): #get_commercial_models_gen():
+    for i, mConf2 in enumerate(get_all_models_gen(keysFl=False, models=models)): #get_open_models_gen(): #get_commercial_models_gen():
 
       modelName2 = mConf2.litellm_model_id.replace("/", "_")
       modelAlias2 = mConf2.name
@@ -215,7 +215,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
 
       # For inputFileFull3/4, use the next generator model in the loop;
       # wrap around to the first (i=0) model for the last element
-      generator_models = list(get_all_models_gen(keysFl=False))
+      generator_models = list(get_all_models_gen(keysFl=False, models=models))
       mConf3 = generator_models[(j + 1) % len(generator_models)]
       modelName3 = mConf3.litellm_model_id.replace("/", "_")
 
@@ -301,7 +301,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
   for name in metric_names:
     print_latex_table(
         df_metrics[name],
-        f"P-valuers for Kolmogorov-Smirnov up-down model comparison {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl} ({name})",
+        f"Between models {name}, top-to-bottom paired {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl}",
         f"tab:m_ud_{fileTpl}_{expTpl1}_{expTpl2}_{experimentTpl}_{name}", 5
     )
     #print(df_metrics[name])
@@ -309,7 +309,7 @@ def run_analysis_hypot_self(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFu
   for name in metric_names:
     print_latex_table(
         dfr_metrics[name],
-        f"P-valuers for Kolmogorov-Smirnov up-down generator comparison {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl} ({name})",
+        f"Between generators {name}, top-to-bottom paired {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl}",
         f"tab:g_ud_{fileTpl}_{expTpl1}_{expTpl2}_{experimentTpl}_{name}", 5
     )
     #print(dfr_metrics[name])

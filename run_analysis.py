@@ -4,11 +4,11 @@ import csv
 import os
 import pandas as pd
 
-from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen
+from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen, ALL_MODELS
 from data_loader import HaikuEntry
 from latex_output import print_latex_table
 
-def run_analysis(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct):
+def run_analysis(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct, models=ALL_MODELS):
 
   # Get metric names from a sample call to accuracyFunct
   # Create dummy data for this purpose
@@ -29,7 +29,7 @@ def run_analysis(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct):
   acc_cl = {name: {} for name in metric_names}
 
   # generator models
-  for mConf1 in get_all_models_gen(keysFl=False): #get_open_models_gen(): #get_commercial_models_gen():
+  for mConf1 in get_all_models_gen(keysFl=False, models=models): #get_open_models_gen(): #get_commercial_models_gen():
 
     modelName1 = mConf1.litellm_model_id.replace("/", "_")
     modelAlias1 = mConf1.name
@@ -40,7 +40,7 @@ def run_analysis(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct):
     exp2_list = []
 
     # discriminator models
-    for i, mConf2 in enumerate(get_all_models_gen(keysFl=False)): #get_open_models_gen(): #get_commercial_models_gen():
+    for i, mConf2 in enumerate(get_all_models_gen(keysFl=False, models=models)): #get_open_models_gen(): #get_commercial_models_gen():
 
       modelName2 = mConf2.litellm_model_id.replace("/", "_")
       modelAlias2 = mConf2.name
@@ -111,7 +111,7 @@ def run_analysis(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct):
         dfr_metrics[name] = pd.concat([dfr_metrics[name], pd.DataFrame([{"generator": modelAlias1, name: metrics_r[name]}])], ignore_index=True)
 
   #by column
-  for i, mConf2 in enumerate(get_all_models_gen(keysFl=False)): #get_open_models_gen(): #get_commercial_models_gen():
+  for i, mConf2 in enumerate(get_all_models_gen(keysFl=False, models=models)): #get_open_models_gen(): #get_commercial_models_gen():
 
     modelAlias2 = mConf2.name
     dfi_c = pd.concat([acc_exp1_list[i], acc_exp2_list[i]], axis=1)
@@ -126,7 +126,7 @@ def run_analysis(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct):
   for name in metric_names:
     print_latex_table(
         df_metrics[name],
-        f"Accuracy metrics for: {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl} ({name})",
+        f"Model {name} for: {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl}",
         f"tab:gd_{fileTpl}_{expTpl1}_{expTpl2}_{experimentTpl}_{name}",
     )
     #print(df_metrics[name])
@@ -134,7 +134,7 @@ def run_analysis(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct):
   for name in metric_names:
     print_latex_table(
         dfr_metrics[name],
-        f"Generator accuracy metrics for: {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl} ({name})",
+        f"Generator {name} for: {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl}",
         f"tab:g_{fileTpl}_{expTpl1}_{expTpl2}_{experimentTpl}_{name}",
     )
     #print(dfr_metrics[name])
@@ -142,7 +142,7 @@ def run_analysis(fileTpl, expTpl1, expTpl2, experimentTpl, accuracyFunct):
   for name in metric_names:
     print_latex_table(
         dfc_metrics[name],
-        f"Discriminator accuracy metrics for: {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl} ({name})",
+        f"Discriminator {name} for: {fileTpl}, {expTpl1}, {expTpl2}, {experimentTpl}",
         f"tab:g_{fileTpl}_{expTpl1}_{expTpl2}_{experimentTpl}_{name}",
     )
     #print(dfc_metrics[name])

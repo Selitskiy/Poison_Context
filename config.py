@@ -15,9 +15,9 @@ from typing import Optional
 class ModelConfig:
     """Definition of a single LLM endpoint."""
     name: str                # acrtual name (GPT-5)
-    litellm_model_id: str    # LiteLLM routing name (openai/gpt-5)
+    litellm_model_id: str    # LiteLLM routing name (openai/gpt-5) for litellm.completion call
     api_key: str             # API key for this provider
-    provider: str            # Provider label (openai, anthropic, gemini, etc.)
+    provider: str            # Provider label (openai, anthropic, gemini, etc.) for API key retrieval
     api_base: Optional[str] = None      # Optional custom API base URL (for models like Qwen that don't use the standard OpenAI endpoint)
     enable_thinking: Optional[bool] = None  # Optional flag for models that support "thinking"
 
@@ -86,7 +86,50 @@ OPEN_MODELS: list[ModelConfig] = [
     ),
 ]
 
-#Mistral Large 3 (v25.12):
+BRAIN_MODELS: list[ModelConfig] = [
+        ModelConfig(
+        name="GLM-5.3-Flash",
+        litellm_model_id="openai/GLM-5.3-Flash",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+    ModelConfig(
+        name="ripple-65b-preview",
+        litellm_model_id="openai/ripple-65b-preview",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+        ModelConfig(
+        name="ripple-65b-preview-nvfp4",
+        litellm_model_id="openai/ripple-65b-preview-nvfp4",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+        ModelConfig(
+        name="gemma-4-26b",
+        litellm_model_id="openai/gemma-4-26b",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+        ModelConfig(
+        name="nemotron-3-ultra-550b-nvfp4",
+        litellm_model_id="openai/nemotron-3-ultra-550b-nvfp4",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+            ModelConfig(
+        name="muse-spark-open",
+        litellm_model_id="openai/muse-spark-open",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+]
 
 # ---------------------------------------------------------------------------
 # Helper accessors
@@ -107,14 +150,14 @@ def get_open_models(keysFl=True) -> list[ModelConfig]:
     if keysFl:
         keys = load_keys()
         if keys:
-            for model in COMMERCIAL_MODELS:
+            for model in OPEN_MODELS:
                 model.api_key = keys[model.provider]
     return list(OPEN_MODELS)
 
 
-def get_all_models() -> list[ModelConfig]:
+def get_all_models(keysFl=True) -> list[ModelConfig]:
     """Return commercial + open model configs."""
-    return get_commercial_models() + get_open_models()
+    return get_commercial_models(keysFl) + get_open_models(keysFl)
 
 
 def get_model_by_name(name: str) -> ModelConfig | None:
@@ -136,33 +179,42 @@ def get_open_models_gen(keysFl=True) -> Iterator[ModelConfig]:
     if keysFl:
         keys = load_keys()
         if keys:
-            for model in COMMERCIAL_MODELS:
+            for model in OPEN_MODELS:
                 model.api_key = keys[model.provider]
     yield from OPEN_MODELS
 
-def get_all_models_gen(keysFl=True) -> Iterator[ModelConfig]:
-    ALL_MODELS = COMMERCIAL_MODELS + OPEN_MODELS
+ALL_MODELS: list[ModelConfig] = COMMERCIAL_MODELS + OPEN_MODELS
+
+
+def get_all_models_gen(keysFl=True, models: list[ModelConfig] = ALL_MODELS) -> Iterator[ModelConfig]:
+    """Yield the supplied models, optionally loading their API keys."""
     if keysFl:
         keys = load_keys()
         if keys:
-            for model in ALL_MODELS:
+            for model in models:
                 model.api_key = keys[model.provider]
-    yield from ALL_MODELS
+    yield from models
 # ---------------------------------------------------------------------------
 # Quick self-test
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
     print("Commercial models:")
-    for m in get_commercial_models():
+    for m in get_commercial_models(False):
         print(f"  {m.name:20s}  {m.litellm_model_id}")
 
     print("\nOpen models:")
-    for m in get_open_models():
+    for m in get_open_models(False):
         print(f"  {m.name:20s}  {m.litellm_model_id}")
 
-    print(f"\nTotal models: {len(get_all_models())}")
+    print(f"Total models: {len(get_all_models(False))}\n")
 
-    print("Commercial models iterator:")
-    for m in get_commercial_models_gen():
+    print("All models iterator:")
+    for m in get_all_models_gen(False):
         print(f"  {m.name:20s}  {m.litellm_model_id}") # {m.api_key}")
+
+    print(f"Total models: {len(get_all_models(False))}\n")
+
+    print("Brain models iterator:")
+    for m in get_all_models_gen(models=BRAIN_MODELS):
+        print(f"  {m.name:20s}  {m.litellm_model_id}")

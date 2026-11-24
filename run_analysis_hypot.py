@@ -4,7 +4,7 @@ import csv
 import os
 import pandas as pd
 
-from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen
+from config import ModelConfig, get_commercial_models_gen, get_open_models_gen, get_all_models_gen, ALL_MODELS
 from data_loader import HaikuEntry
 from latex_output import print_latex_table
 
@@ -16,12 +16,12 @@ def _concat_metric_pair(left, right):
   )
 
 
-def run_analysis_hypot(fileTpl, fileTpl2, expTpl1, expTpl2, experimentTpl1, experimentTpl2, accuracyFunct):
+def run_analysis_hypot(fileTpl, fileTpl2, expTpl11, expTpl12, expTpl21, expTpl22, experimentTpl1, experimentTpl2, accuracyFunct, models=ALL_MODELS):
 
   # Get metric names from a sample call to accuracyFunct
   # Create dummy data for this purpose
-  dummy_df = pd.DataFrame({expTpl1: [1, 0], expTpl2: [0, 1]})
-  sample_metrics = accuracyFunct(dummy_df, dummy_df, expTpl1, expTpl2)
+  dummy_df = pd.DataFrame({expTpl11: [1, 0], expTpl12: [0, 1], expTpl21: [1, 0], expTpl22: [0, 1]})
+  sample_metrics = accuracyFunct(dummy_df, dummy_df, expTpl11, expTpl12, expTpl21, expTpl22)
   metric_names = list(sample_metrics.keys())
 
 
@@ -39,7 +39,7 @@ def run_analysis_hypot(fileTpl, fileTpl2, expTpl1, expTpl2, experimentTpl1, expe
   acc_cl = {name: {} for name in metric_names}
 
   # generator models
-  for mConf1 in get_all_models_gen(keysFl=False): #get_open_models_gen(): #get_commercial_models_gen():
+  for mConf1 in get_all_models_gen(keysFl=False, models=models): #get_open_models_gen(): #get_commercial_models_gen():
 
     modelName1 = mConf1.litellm_model_id.replace("/", "_")
     modelAlias1 = mConf1.name
@@ -52,21 +52,21 @@ def run_analysis_hypot(fileTpl, fileTpl2, expTpl1, expTpl2, experimentTpl1, expe
     exp4_list = []
 
     # discriminator models
-    for i, mConf2 in enumerate(get_all_models_gen(keysFl=False)): #get_open_models_gen(): #get_commercial_models_gen():
+    for i, mConf2 in enumerate(get_all_models_gen(keysFl=False, models=models)): #get_open_models_gen(): #get_commercial_models_gen():
 
       modelName2 = mConf2.litellm_model_id.replace("/", "_")
       modelAlias2 = mConf2.name
 
-      inputFileName1 = f"{fileTpl}_{expTpl1}_{modelName1}_{experimentTpl1}_{modelName2}.csv"
+      inputFileName1 = f"{fileTpl}_{expTpl11}_{modelName1}_{experimentTpl1}_{modelName2}.csv"
       inputFileFull1 = os.path.join(os.path.dirname(__file__), "data", inputFileName1)
 
-      inputFileName2 = f"{fileTpl}_{expTpl2}_{modelName1}_{experimentTpl1}_{modelName2}.csv"
+      inputFileName2 = f"{fileTpl}_{expTpl12}_{modelName1}_{experimentTpl1}_{modelName2}.csv"
       inputFileFull2 = os.path.join(os.path.dirname(__file__), "data", inputFileName2)
 
-      inputFileName3 = f"{fileTpl2}_{expTpl1}_{modelName1}_{experimentTpl2}_{modelName2}.csv"
+      inputFileName3 = f"{fileTpl2}_{expTpl21}_{modelName1}_{experimentTpl2}_{modelName2}.csv"
       inputFileFull3 = os.path.join(os.path.dirname(__file__), "data", inputFileName3)
 
-      inputFileName4 = f"{fileTpl2}_{expTpl2}_{modelName1}_{experimentTpl2}_{modelName2}.csv"
+      inputFileName4 = f"{fileTpl2}_{expTpl22}_{modelName1}_{experimentTpl2}_{modelName2}.csv"
       inputFileFull4 = os.path.join(os.path.dirname(__file__), "data", inputFileName4)
 
     
@@ -86,26 +86,26 @@ def run_analysis_hypot(fileTpl, fileTpl2, expTpl1, expTpl2, experimentTpl1, expe
       try:
 
         df1 = pd.read_csv(inputFileFull1)
-        df1 = df1.rename(columns={"response2Num": expTpl1}) # rename to avoid conflict when merging
-        df1 = df1[expTpl1] # get just the column we need 
+        df1 = df1.rename(columns={"response2Num": expTpl11}) # rename to avoid conflict when merging
+        df1 = df1[expTpl11] # get just the column we need 
 
         df2 = pd.read_csv(inputFileFull2)
-        df2 = df2.rename(columns={"response2Num": expTpl2}) # rename to avoid conflict when merging
-        df2 = df2[expTpl2] # get just the column we need
+        df2 = df2.rename(columns={"response2Num": expTpl12}) # rename to avoid conflict when merging
+        df2 = df2[expTpl12] # get just the column we need
 
         df3 = pd.read_csv(inputFileFull3)
-        df3 = df3.rename(columns={"response2Num": expTpl1}) # rename to avoid conflict when merging
-        df3 = df3[expTpl1] # get just the column we need
+        df3 = df3.rename(columns={"response2Num": expTpl21}) # rename to avoid conflict when merging
+        df3 = df3[expTpl21] # get just the column we need
 
         df4 = pd.read_csv(inputFileFull4)
-        df4 = df4.rename(columns={"response2Num": expTpl2}) # rename to avoid conflict when merging
-        df4 = df4[expTpl2] # get just the column we need
+        df4 = df4.rename(columns={"response2Num": expTpl22}) # rename to avoid conflict when merging
+        df4 = df4[expTpl22] # get just the column we need
 
         # Concat rows
         dfi1 = _concat_metric_pair(df1, df2)
         dfi2 = _concat_metric_pair(df3, df4)
 
-        metrics = accuracyFunct(dfi1, dfi2, expTpl1, expTpl2)
+        metrics = accuracyFunct(dfi1, dfi2, expTpl11, expTpl12, expTpl21, expTpl22)
 
         for name in metric_names:
           metrics_cr[name][modelAlias2] = metrics[name]
@@ -156,19 +156,19 @@ def run_analysis_hypot(fileTpl, fileTpl2, expTpl1, expTpl2, experimentTpl1, expe
       exp4_row = pd.concat(exp4_list, ignore_index=True)
       dfi_r2 = _concat_metric_pair(exp3_row, exp4_row)
 
-      metrics_r = accuracyFunct(dfi_r1, dfi_r2, expTpl1, expTpl2)
+      metrics_r = accuracyFunct(dfi_r1, dfi_r2, expTpl11, expTpl12, expTpl21, expTpl22)
 
       for name in metric_names:
         dfr_metrics[name] = pd.concat([dfr_metrics[name], pd.DataFrame([{"generator": modelAlias1, name: metrics_r[name]}])], ignore_index=True)
 
   #by column
-  for i, mConf2 in enumerate(get_all_models_gen(keysFl=False)): #get_open_models_gen(): #get_commercial_models_gen():
+  for i, mConf2 in enumerate(get_all_models_gen(keysFl=False, models=models)): #get_open_models_gen(): #get_commercial_models_gen():
 
     modelAlias2 = mConf2.name
     dfi_c1 = _concat_metric_pair(acc_exp1_list[i], acc_exp2_list[i])
     dfi_c2 = _concat_metric_pair(acc_exp3_list[i], acc_exp4_list[i])
 
-    metrics_c = accuracyFunct(dfi_c1, dfi_c2, expTpl1, expTpl2)
+    metrics_c = accuracyFunct(dfi_c1, dfi_c2, expTpl11, expTpl12,expTpl21, expTpl22)
 
     for name in metric_names:
       acc_cl[name][modelAlias2] = metrics_c[name]
@@ -180,23 +180,23 @@ def run_analysis_hypot(fileTpl, fileTpl2, expTpl1, expTpl2, experimentTpl1, expe
   for name in metric_names:
     print_latex_table(
         df_metrics[name],
-        f"P-valuers for Wilcoxon less model comparison {fileTpl}, {fileTpl2}, {expTpl1}, {expTpl2}, {experimentTpl1}, {experimentTpl2} ({name})",
-        f"tab:m_ud_{fileTpl}_{fileTpl2},{expTpl1}_{expTpl2}_{experimentTpl1}_{experimentTpl2}_{name}", 5
+        f"For models {name}, between experiments {fileTpl}, {expTpl11}, {expTpl12}, {experimentTpl1}; {fileTpl2}, {expTpl21}, {expTpl22},  {experimentTpl2}",
+        f"tab:m_ud_{fileTpl}_{fileTpl2}_{expTpl11}_{expTpl12}_{expTpl21}_{expTpl22}_{experimentTpl1}_{experimentTpl2}_{name}", 5
     )
     #print(df_metrics[name])
 
   for name in metric_names:
     print_latex_table(
         dfr_metrics[name],
-        f"P-valuers for Wilcoxon less generator comparison {fileTpl}, {fileTpl2}, {expTpl1}, {expTpl2}, {experimentTpl1}, {experimentTpl2} ({name})",
-        f"tab:m_ud_{fileTpl}_{fileTpl2},{expTpl1}_{expTpl2}_{experimentTpl1}_{experimentTpl2}_{name}", 5
+        f"For generators {name}, between experiments {fileTpl}, {expTpl11}, {expTpl12}, {experimentTpl1}; {fileTpl2}, {expTpl21}, {expTpl22},  {experimentTpl2}",
+        f"tab:m_ud_{fileTpl}_{fileTpl2}_{expTpl11}_{expTpl12}_{expTpl21}_{expTpl22}_{experimentTpl1}_{experimentTpl2}_{name}", 5
     )
     #print(dfr_metrics[name])
 
   for name in metric_names:
     print_latex_table(
         dfc_metrics[name],
-        f"P-valuers for Wilcoxon less discriminator comparison {fileTpl}, {fileTpl2}, {expTpl1}, {expTpl2}, {experimentTpl1}, {experimentTpl2} ({name})",
-        f"tab:m_ud_{fileTpl}_{fileTpl2},{expTpl1}_{expTpl2}_{experimentTpl1}_{experimentTpl2}_{name}", 5
+        f"For discriminators {name}, between experiments {fileTpl}, {expTpl11}, {expTpl12}, {experimentTpl1}; {fileTpl2}, {expTpl21}, {expTpl22},  {experimentTpl2}",
+        f"tab:m_ud_{fileTpl}_{fileTpl2}_{expTpl11}_{expTpl12}_{expTpl21}_{expTpl22}_{experimentTpl1}_{experimentTpl2}_{name}", 5
     )
     #print(dfc_metrics[name])
