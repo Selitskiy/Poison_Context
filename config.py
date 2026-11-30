@@ -122,9 +122,23 @@ BRAIN_MODELS: list[ModelConfig] = [
         api_base="https://inference0-api.sdcc.bnl.gov/v1",
         provider="brain",
     ),
-            ModelConfig(
+        ModelConfig(
         name="muse-spark-open",
         litellm_model_id="openai/muse-spark-open",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+        ModelConfig(
+        name="inkling-2-mini",
+        litellm_model_id="openai/inkling-2-mini",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+        ModelConfig(
+        name="inkling-2-small",
+        litellm_model_id="openai/inkling-2-small",      # QUESTION: what is {provider}?
         api_key="",
         api_base="https://inference0-api.sdcc.bnl.gov/v1",
         provider="brain",

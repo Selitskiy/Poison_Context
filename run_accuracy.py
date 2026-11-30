@@ -52,4 +52,4 @@ if __name__ == "__main__":
   prevExperimentTpl2 = "poison" #"poison_ablation" #"poison"
   experimentTpl = "discriminant"
 
-  run_analysis(fileTpl, prevExperimentTpl1, prevExperimentTpl2, experimentTpl, modelPairAccuracyFunct) #, models=BRAIN_MODELS)
+  run_analysis(fileTpl, prevExperimentTpl1, prevExperimentTpl2, experimentTpl, modelPairAccuracyFunct, models=BRAIN_MODELS)

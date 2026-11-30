@@ -90,7 +90,7 @@ if __name__ == "__main__":
 
     fileTpl = "haiku_translation" #"test_haiku_translation"
 
-    prevExperimentTpl = "poison" #"ablation" #"poison" "poison_ablation"
+    prevExperimentTpl = "ablation" #"ablation" #"poison" "poison_ablation"
     inputFileTpl = f"{fileTpl}_{prevExperimentTpl}_{modelName}"
 
     experimentTpl = "discriminant"
