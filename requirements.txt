@@ -1,3 +1,4 @@
+#pip install -r requirements.txt
 # LLM experiments
 litellm
 python-dotenv
@@ -6,3 +7,4 @@ python-dotenv
 numpy
 pandas
 scipy
+pingouin

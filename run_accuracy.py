@@ -49,7 +49,7 @@ if __name__ == "__main__":
   fileTpl = "haiku_translation" #"test_haiku_translation"
 
   prevExperimentTpl1 = "ablation"
-  prevExperimentTpl2 = "poison" #"poison_ablation" #"poison"
+  prevExperimentTpl2 = "poison_ablation" #"poison_ablation" #"poison"
   experimentTpl = "discriminant"
 
   run_analysis(fileTpl, prevExperimentTpl1, prevExperimentTpl2, experimentTpl, modelPairAccuracyFunct, models=BRAIN_MODELS)

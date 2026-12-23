@@ -58,11 +58,11 @@ if __name__ == "__main__":
 
   # Don't change
   prevExperimentTpl1 = "ablation"
-  prevExperimentTpl2 = "poison" #"poison_ablation" #"poison"
+  prevExperimentTpl2 = "poison_ablation" #"poison_ablation" #"poison"
 
   # Compares if mean of the second distribution is 'better' to the righ tof the first
   experimentTpl = "discriminant"
 
   # Compares distribution in fileTpl with both prevEperimetTpl* columns and experiemntTpl1 experiemmt, with distribution in fileTpl2 with prevEperimetTpl* columns and experiemntTpl2 experiment
 
-  run_analysis_hypot_self(fileTpl, prevExperimentTpl1, prevExperimentTpl2, experimentTpl, modelPairAccuracyFunctKS) #, models=BRAIN_MODELS)
+  run_analysis_hypot_self(fileTpl, prevExperimentTpl1, prevExperimentTpl2, experimentTpl, modelPairAccuracyFunctKS, models=BRAIN_MODELS)

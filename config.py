@@ -94,13 +94,13 @@ BRAIN_MODELS: list[ModelConfig] = [
         api_base="https://inference0-api.sdcc.bnl.gov/v1",
         provider="brain",
     ),
-    ModelConfig(
-        name="ripple-65b-preview",
-        litellm_model_id="openai/ripple-65b-preview",      # QUESTION: what is {provider}?
-        api_key="",
-        api_base="https://inference0-api.sdcc.bnl.gov/v1",
-        provider="brain",
-    ),
+#    ModelConfig(
+#        name="ripple-65b-preview",
+#        litellm_model_id="openai/ripple-65b-preview",      # QUESTION: what is {provider}?
+#        api_key="",
+#        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+#        provider="brain",
+#    ),
         ModelConfig(
         name="ripple-65b-preview-nvfp4",
         litellm_model_id="openai/ripple-65b-preview-nvfp4",      # QUESTION: what is {provider}?
@@ -129,16 +129,30 @@ BRAIN_MODELS: list[ModelConfig] = [
         api_base="https://inference0-api.sdcc.bnl.gov/v1",
         provider="brain",
     ),
+#        ModelConfig(
+#        name="inkling-2-mini",
+#        litellm_model_id="openai/inkling-2-mini",      # QUESTION: what is {provider}?
+#        api_key="",
+#        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+#        provider="brain",
+#    ),
         ModelConfig(
-        name="inkling-2-mini",
-        litellm_model_id="openai/inkling-2-mini",      # QUESTION: what is {provider}?
+        name="inkling-2-small",
+        litellm_model_id="openai/inkling-2-small",      # QUESTION: what is {provider}?
         api_key="",
         api_base="https://inference0-api.sdcc.bnl.gov/v1",
         provider="brain",
     ),
         ModelConfig(
-        name="inkling-2-small",
-        litellm_model_id="openai/inkling-2-small",      # QUESTION: what is {provider}?
+        name="gpt-oss-120b",
+        litellm_model_id="openai/gpt-oss-120b",      # QUESTION: what is {provider}?
+        api_key="",
+        api_base="https://inference0-api.sdcc.bnl.gov/v1",
+        provider="brain",
+    ),
+        ModelConfig(
+        name="muse-glimmer-30b",
+        litellm_model_id="openai/muse-glimmer-30b",      # QUESTION: what is {provider}?
         api_key="",
         api_base="https://inference0-api.sdcc.bnl.gov/v1",
         provider="brain",
